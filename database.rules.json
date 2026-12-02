@@ -1,0 +1,8 @@
+{"rules":{"games":{"$code":{
+ ".read":"auth != null",
+ "host":{".write":"auth != null && !data.exists() && newData.val() === auth.uid"},
+ "status":{".write":"auth != null && root.child('games').child($code).child('host').val() === auth.uid"},
+ "players":{"$uid":{".write":"auth != null && auth.uid === $uid && root.child('games').child($code).child('status').val() === 'lobby'"}},
+ "state":{".write":"auth != null && root.child('games').child($code).child('players').child(auth.uid).exists()",
+  ".validate":"newData.isString() && newData.val().length < 4000000"}
+}}}}
