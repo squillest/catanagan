@@ -72,7 +72,7 @@ function start(){
  G={...B,P:Array.from({length:n},(_,i)=>({name:nm[i]||'Player '+(i+1),r:Object.fromEntries(COM.concat(RES).map(x=>[x,RES.includes(x)?sr:0])),dev:[],bought:[],knights:0})),
   deck:ck||!$('#dv').checked?[]:sh(deck),cur:0,step:0,phase:'setup',mode:'settle',rolled:0,dice:0,rob:B.H.findIndex(h=>h.t=='desert'),log:['Setup: place a settlement, then a road.'],
   cfg:{vp:+$('#vpw').value||10,dl:+$('#dl').value||7,fr:+$('#fr').value||0,br:+$('#br').value||4,ck},lrP:null,laP:null,free:0,played:0,dq:[],won:0,bar:0,att:0,defVP:{},met:{},imp:Array.from({length:n},()=>[0,0,0]),K:{}};
- if(ONLINE)G.uids=LOBBY.map(x=>x.uid);showGame();draw();if(ONLINE)REF.child('status').set('playing');
+ if(ONLINE){G.uids=LOBBY.map(x=>x.uid);my=G.uids.indexOf(UID)}showGame();draw();if(ONLINE)REF.child('status').set('playing');
 }
 function vp(i,all){const p=G.P[i];let s=0;G.V.forEach(v=>{if(v.o==i)s+=v.c?2:1});if(G.lrP==i)s+=2;if(G.laP==i)s+=2;s+=G.defVP[i]||0;Object.values(G.met).forEach(o=>{if(o==i)s+=2});if(all)s+=p.dev.concat(p.bought).filter(d=>d=='vp').length;return s}
 function roadLen(p){let best=0;const used=new Set(),d=(v,len)=>{best=Math.max(best,len);if(len&&G.V[v].o!=null&&G.V[v].o!=p)return;
@@ -167,7 +167,7 @@ function draw(){const sn=G.snap||G.P.map(q=>({...q.r})),ev=[];G.P.forEach((q,i)=
  const setup=G.phase=='setup',busy=G.mode=='robber'||G.dq.length,ok=G.phase=='play'&&G.rolled&&!busy,
   b=(t,f,d,on)=>`<button ${d&&mine()?'':'disabled'} class="${on?'on':''}" onclick="${f}">${t}</button>`,
   kinds=[...new Set(p.dev.filter(d=>d!='vp'))],nm={knight:'Knight',road:'Road Building',plenty:'Year of Plenty',mono:'Monopoly'};
- let h2=`<h2>CATANAGAN</h2><button onclick=rules()>⚙ Rules</button><div class=pl style="border-color:${PC[G.cur]}"><b>${p.name}’s turn</b><span>${G.dice?'🎲 '+G.dice:''}</span></div>`;
+ let h2=`<h2>CATANAGAN</h2><button onclick=rules()>⚙ Rules</button><div class=pl style="border-color:${PC[G.cur]}"><b>${cp().name}’s turn</b><span>${G.dice?'🎲 '+G.dice:''}</span></div>`;
  h2+=setup?`<p>Place your ${G.mode=='settle'?'settlement':'road'} (highlighted spots).</p>`:
   b('Roll dice','roll()',!G.rolled&&!busy&&!G.mode)+b('End turn','endTurn()',ok&&!G.mode)+'<br>'+
   b('Road','mode(\'road\')',ok&&can(p,COST.road),G.mode=='road')+b('Settlement','mode(\'settle\')',ok&&can(p,COST.settle),G.mode=='settle')+b('City','mode(\'city\')',ok&&can(p,COST.city),G.mode=='city')+b('Buy dev card','buyDev()',ok&&can(p,COST.dev)&&G.deck.length)+'<br>'+
