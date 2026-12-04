@@ -167,7 +167,7 @@ function draw(){const sn=G.snap||G.P.map(q=>({...q.r})),ev=[];G.P.forEach((q,i)=
  const setup=G.phase=='setup',busy=G.mode=='robber'||G.dq.length,ok=G.phase=='play'&&G.rolled&&!busy,
   b=(t,f,d,on)=>`<button ${d&&mine()?'':'disabled'} class="${on?'on':''}" onclick="${f}">${t}</button>`,
   kinds=[...new Set(p.dev.filter(d=>d!='vp'))],nm={knight:'Knight',road:'Road Building',plenty:'Year of Plenty',mono:'Monopoly'};
- let h2=`<h2>CATANAGAN</h2><button onclick=rules()>⚙ Rules</button><div class=pl style="border-color:${PC[G.cur]}"><b>${cp().name}’s turn</b><span>${G.dice?'🎲 '+G.dice:''}</span></div>`;
+ let h2=`<h2>CATANAGAN</h2><button onclick=leave()>🚪 Leave</button><button onclick=rules()>⚙ Rules</button><div class=pl style="border-color:${PC[G.cur]}"><b>${cp().name}’s turn</b><span>${G.dice?'🎲 '+G.dice:''}</span></div>`;
  h2+=setup?`<p>Place your ${G.mode=='settle'?'settlement':'road'} (highlighted spots).</p>`:
   b('Roll dice','roll()',!G.rolled&&!busy&&!G.mode)+b('End turn','endTurn()',ok&&!G.mode)+'<br>'+
   b('Road','mode(\'road\')',ok&&can(p,COST.road),G.mode=='road')+b('Settlement','mode(\'settle\')',ok&&can(p,COST.settle),G.mode=='settle')+b('City','mode(\'city\')',ok&&can(p,COST.city),G.mode=='city')+b('Buy dev card','buyDev()',ok&&can(p,COST.dev)&&G.deck.length)+'<br>'+
@@ -180,7 +180,7 @@ function draw(){const sn=G.snap||G.P.map(q=>({...q.r})),ev=[];G.P.forEach((q,i)=
  $('#side').innerHTML=h2;const dr=$('#dir');dr.style.borderBottomColor=PC[G.cur];dr.innerHTML='<span>'+(ONLINE?mine()?'👉 ':'⏳ ':'')+dirText()+'</span>'+(G.cfg.ck?'<span class=trk><small>Barbarians</small>'+Array.from({length:8},(_,i)=>`<i class="${i==G.bar?'ship':''}">${i==G.bar?'🚢':i==7?'🏝️':''}</i>`).join('')+'</span>':'');
  const dd=G.dq.length&&(!ONLINE||G.dq[0].i==my);if(dd&&!discOpen){discOpen=1;dsDraw()}else if(!dd&&discOpen){discOpen=0;cl()}
  if(ONLINE&&G.offer&&G.offer.to==my&&!offerOpen){offerOpen=1;const o=G.offer;modal(`<h2>Trade offer</h2><p>${G.P[o.f].name} gives you ${o.g} ${o.gr} for ${o.t} ${o.tr}.</p><button onclick=acc(1)>Accept</button><button onclick=acc(0)>Decline</button>`)}
- if(!G.won&&G.phase=='play'&&vp(G.cur,1)>=G.cfg.vp){G.won=1;modal(`<h2>${p.name} wins!</h2><p>${vp(G.cur,1)} victory points.</p><button onclick="location.reload()">New game</button>`)}
+ if(!G.won&&G.phase=='play'&&vp(G.cur,1)>=G.cfg.vp){G.won=1;modal(`<h2>${p.name} wins!</h2><p>${vp(G.cur,1)} victory points.</p><button onclick=leave()>New game</button>`)}
 }
 </script>
 <script>
@@ -203,7 +203,7 @@ async function enter(code,create){
  }catch(e){alert('Could not join: '+e.message);return}
  ONLINE=1;localStorage.room=code;$('#on').hidden=1;document.querySelectorAll('.loc').forEach(x=>x.style.display='none');$('#cf').hidden=!HOST;
  REF.child('players').on('value',x=>{const o=x.val()||{};LOBBY=Object.keys(o).map(u=>({uid:u,...o[u]})).sort((a,b)=>a.t-b.t);
-  $('#lb').innerHTML=`<h2>Room ${code}</h2><p>Share this code with your friends.</p>`+LOBBY.map((p,i)=>`<div class=pl style="border-color:${PC[i]}">${p.name}${p.uid==UID?' (you)':''}</div>`).join('')+(HOST?'':'<p>Waiting for the host to start…</p>')});
+  $('#lb').innerHTML=`<h2>Room ${code}</h2><button onclick=leave()>Leave room</button><p>Share this code with your friends.</p>`+LOBBY.map((p,i)=>`<div class=pl style="border-color:${PC[i]}">${p.name}${p.uid==UID?' (you)':''}</div>`).join('')+(HOST?'':'<p>Waiting for the host to start…</p>')});
  REF.child('state').on('value',x=>{if(x.val())apply(x.val())})}
 function apply(v){const o=JSON.parse(v);if(G&&(G.v||0)>=o.v)return;const sn=G&&G.snap,L=G&&G.last;G=o;G.snap=sn;
  ALL=o.cfg.ck?RES.concat(COM):RES;Object.assign(EM,{paper:'📜',cloth:'🧵',coin:'🪙'});my=G.uids.indexOf(UID);showGame();
@@ -215,6 +215,7 @@ function acc(y){const o=G.offer,p=G.P[o.f],q=G.P[o.to];offerOpen=0;cl();
  delete G.offer;draw()}
 const _d=window.draw;window.draw=function(){_d();if(ONLINE&&!APPLY&&G)push()};
 ['clk','roll','mode','buyDev','play','endTurn','improve','rules','steal','bankUI','tradeUI','doBank','doTrade','mono'].forEach(n=>{const f=window[n];window[n]=function(){if(!mine()){toast('Not your turn');return}return f.apply(this,arguments)}});
+function leave(){if(!confirm('Leave this game and go back to the start screen?'))return;localStorage.removeItem('room');if(REF)REF.off();location.reload()}
 if(localStorage.nick)$('#nick').value=localStorage.nick;
 if(db&&localStorage.room)enter(localStorage.room,0);
 </script>
